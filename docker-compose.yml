@@ -1,0 +1,35 @@
+services:
+  # Modo padrao: a janela do jogo abre direto no Windows via WSLg (X11).
+  # $ docker compose up -d
+  jogo:
+    build:
+      context: .
+      target: base
+    image: invasores-do-espaco:latest
+    container_name: invasores-do-espaco
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      WAYLAND_DISPLAY: ${WAYLAND_DISPLAY:-wayland-0}
+      XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
+      PULSE_SERVER: /mnt/wslg/PulseServer
+      SDL_VIDEODRIVER: x11
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
+    stdin_open: true
+    tty: true
+    restart: "no"
+
+  # Alternativa: joga pelo navegador em http://localhost:8090/vnc.html
+  # (nao depende do WSLg). $ docker compose --profile navegador up -d
+  # Troque a porta com PORTA_JOGO=9000 docker compose --profile navegador up -d
+  jogo-navegador:
+    build:
+      context: .
+      target: vnc
+    image: invasores-do-espaco:vnc
+    container_name: invasores-do-espaco-web
+    profiles: ["navegador"]
+    ports:
+      - "${PORTA_JOGO:-8090}:8080"
+    restart: "no"
